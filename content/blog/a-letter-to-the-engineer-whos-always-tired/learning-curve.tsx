@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DrawingFooter, Ink, penBox, penCircle, penLine, through } from "@/components/sketch";
+import { Ink, penBox, penCircle, penLine, through } from "@/components/sketch";
 
 /**
  * Ten years of studying, at however many hours a day the reader picks. Each
@@ -247,12 +247,13 @@ export function LearningCurve({ lang = "en" }: { lang?: keyof typeof COPY }) {
           />
         </svg>
       </div>
-      <DrawingFooter>
-        <span aria-live="polite">
+      {/* Centred under the chart, which is narrower than the frame */}
+      <div className="mx-auto mt-4 max-w-[360px] text-pretty text-center font-mono text-sm text-muted">
+        <p aria-live="polite">
           {copy.summary(hours, run.burnouts.length, isSteady ? null : run.total >= STEADY.total)}
-        </span>
-        <span>{copy.hint}</span>
-      </DrawingFooter>
+        </p>
+        <p className="mt-1 opacity-70">{copy.hint}</p>
+      </div>
     </div>
   );
 }
