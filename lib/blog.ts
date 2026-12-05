@@ -35,6 +35,19 @@ export async function getPost(slug: string, lang: Language = DEFAULT_LANGUAGE) {
   return { slug, lang, Content: post.default, metadata: post.metadata };
 }
 
+/**
+ * Whether a slug is a post that's out. It asks the bundle, which holds every
+ * post, so it also works where the content folder isn't on disk.
+ */
+export async function isPublished(slug: string) {
+  try {
+    const { metadata } = await getPost(slug);
+    return showDrafts || !metadata.draft;
+  } catch {
+    return false;
+  }
+}
+
 /** Every language a post is written in, English first. */
 export async function getPostLanguages(slug: string): Promise<Language[]> {
   const files = await readdir(path.join(POSTS_DIRECTORY, slug));
