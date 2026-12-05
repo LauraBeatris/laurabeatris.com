@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import { Demo } from "@/components/demo";
-import { Photo } from "@/components/photo";
+import { Photo, PhotoRow } from "@/components/photo";
 
 const linkClassName =
   "font-medium text-foreground underline decoration-border decoration-2 underline-offset-4 transition-colors hover:decoration-accent active:decoration-accent";
@@ -31,6 +31,7 @@ function MdxLink({ href = "", children }: ComponentProps<"a">) {
 const components = {
   Demo,
   Photo,
+  PhotoRow,
   a: MdxLink,
   h2: ({ children, ...props }) => (
     <h2

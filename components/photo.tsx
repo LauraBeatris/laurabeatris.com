@@ -41,3 +41,47 @@ export function Photo({ src, alt, caption, width = 1600, height = 1067 }: PhotoP
     </figure>
   );
 }
+
+type RowPhoto = { src: string; alt: string };
+
+/**
+ * Two or more photos side by side. Each is cropped to the same shape (`aspect`,
+ * width / height) so the row lines up, whatever shape the originals are.
+ */
+export function PhotoRow({
+  photos,
+  caption,
+  aspect = "3 / 4",
+}: {
+  photos: RowPhoto[];
+  caption?: string;
+  aspect?: string;
+}) {
+  return (
+    <figure className="my-8">
+      <div
+        className="grid gap-3"
+        style={{ gridTemplateColumns: `repeat(${photos.length}, minmax(0, 1fr))` }}
+      >
+        {photos.map((photo) => (
+          <div
+            key={photo.src}
+            className="relative overflow-hidden rounded-xl border border-border bg-border/40"
+            style={{ aspectRatio: aspect }}
+          >
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              sizes={`(min-width: 768px) ${Math.round(672 / photos.length)}px, ${Math.round(100 / photos.length)}vw`}
+              className="object-cover"
+            />
+          </div>
+        ))}
+      </div>
+      {caption ? (
+        <figcaption className="mt-3 text-pretty text-sm text-muted">{caption}</figcaption>
+      ) : null}
+    </figure>
+  );
+}
