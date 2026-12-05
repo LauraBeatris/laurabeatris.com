@@ -1,36 +1,46 @@
 import { checkBotId } from "botid/server";
+import { isPublished } from "@/lib/blog";
 import { createRateLimit, networkOf } from "@/lib/rate-limit";
 import { isOnSiteHost } from "@/lib/site";
-import { addVisitor, getVisitors, isSlug } from "@/lib/visitors";
+import { addVisitor, isSlug } from "@/lib/visitors";
 
-// The count under each post's date. A page asks once per visitor to add one,
-// and after that only reads. Whatever goes wrong, the answer is a null count
-// and the page shows nothing, so a missing store never reaches the console.
+// Adding one visitor to a post's count, which a page asks for once per
+// browser. The store bills for every command and this endpoint is public, so
+// a request only reaches the store after it has come from this site, from a
+// real browser, for a post that exists, from a network that hasn't asked much.
+// Reading the count is the cached route in [slug].
 export const maxDuration = 5;
 
-const recordVisitor = createRateLimit({ windowMs: 10 * 60 * 1000, maxRequests: 30 });
+const MAX_BODY_BYTES = 200;
 
-const NO_STORE = { "Cache-Control": "no-store" };
+const recordVisitor = createRateLimit({ windowMs: 10 * 60 * 1000, maxRequests: 10 });
 
+// Whatever goes wrong past the door, the answer is a null count and the page
+// reads the cached one instead, so nothing reaches the visitor's console.
 function reply(count: number | null, status = 200) {
-  return Response.json({ count }, { status, headers: NO_STORE });
-}
-
-export async function GET(request: Request) {
-  const slug = new URL(request.url).searchParams.get("slug");
-  if (!isSlug(slug)) return reply(null, 400);
-
-  return reply(await getVisitors(slug));
+  return Response.json(
+    { count },
+    { status, headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function POST(request: Request) {
-  // Only this site's own pages, opened in a real browser, add to the count
-  const site = request.headers.get("sec-fetch-site");
-  if (!isOnSiteHost(request) || (site && site !== "same-origin")) {
+  // Only this site's own pages add to the count. Every current browser says
+  // where a request came from; anything that doesn't say isn't one.
+  if (
+    !isOnSiteHost(request) ||
+    request.headers.get("sec-fetch-site") !== "same-origin"
+  ) {
     return reply(null, 403);
   }
 
+  // That header is easy to forge. This asks whether a real browser sent it.
   if ((await checkBotId()).isBot) return reply(null, 403);
+
+  // A slug is at most 120 characters
+  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) {
+    return reply(null, 413);
+  }
 
   let slug: unknown;
   try {
@@ -38,14 +48,14 @@ export async function POST(request: Request) {
   } catch {
     return reply(null, 400);
   }
-  if (!isSlug(slug)) return reply(null, 400);
+  // Any well-formed slug would make a new key, so only a post that's out counts
+  if (!isSlug(slug) || !(await isPublished(slug))) return reply(null, 400);
 
   const address =
     request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  // One visitor reloading in a loop reads the count instead of raising it
-  if (recordVisitor(networkOf(address.slice(0, 45))) > 0) {
-    return reply(await getVisitors(slug));
-  }
+  // One visitor clearing their storage in a loop is turned away here, before
+  // the store hears about it
+  if (recordVisitor(networkOf(address.slice(0, 45))) > 0) return reply(null);
 
   return reply(await addVisitor(slug));
 }

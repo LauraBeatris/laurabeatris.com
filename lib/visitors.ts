@@ -1,12 +1,19 @@
+import { createRateLimit } from "@/lib/rate-limit";
+
 /**
  * How many people have read each post, kept as one number per slug in Upstash
  * Redis, spoken to over its REST API so there's no client library to bundle.
  * Vercel's Upstash integration names the variables either way below. Where
  * neither is set, as in local development, every call answers null.
+ *
+ * Upstash bills for each command, so callers only pass the slug of a post
+ * that exists: both routes in app/api/visitors see to that.
  */
-function store() {
+function store(readOnly: boolean) {
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+  const writer = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+  // Reading is done with the token that can't write, where there is one
+  const token = (readOnly && process.env.KV_REST_API_READ_ONLY_TOKEN) || writer;
 
   return url && token ? { url, token } : null;
 }
@@ -16,10 +23,25 @@ export function isSlug(value: unknown): value is string {
   return typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 120;
 }
 
+const HOUR = 60 * 60 * 1000;
+
+// However the requests got here, the store only hears this many commands. A
+// normal day is a few dozen. Like every limit in lib/rate-limit these are per
+// instance: a ceiling on what one warm function can spend, not on what the
+// whole deployment can. The ceiling on the whole bill is the monthly budget
+// set on the database in Upstash.
+const recordHour = createRateLimit({ windowMs: HOUR, maxRequests: 3000 });
+const recordDay = createRateLimit({ windowMs: 24 * HOUR, maxRequests: 20_000 });
+
 /** Runs one Redis command. Null when there's no store or it didn't answer. */
 async function command(...args: string[]): Promise<{ result: unknown } | null> {
-  const redis = store();
+  const redis = store(args[0] === "GET");
   if (!redis) return null;
+
+  if (recordHour("everyone") || recordDay("everyone")) {
+    console.error("The visitor count reached its ceiling and is leaving the store alone.");
+    return null;
+  }
 
   try {
     const response = await fetch(redis.url, {
