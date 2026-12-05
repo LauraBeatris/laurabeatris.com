@@ -1,7 +1,16 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-export function BackHeader({ href, label }: { href: string; label: string }) {
+export function BackHeader({
+  href,
+  label,
+  actions,
+}: {
+  href: string;
+  label: string;
+  /** More controls, shown before the theme toggle. */
+  actions?: React.ReactNode;
+}) {
   return (
     <header className="flex items-center justify-between py-8">
       <Link
@@ -10,7 +19,10 @@ export function BackHeader({ href, label }: { href: string; label: string }) {
       >
         ← {label}
       </Link>
-      <ThemeToggle />
+      <div className="flex items-center gap-3">
+        {actions}
+        <ThemeToggle />
+      </div>
     </header>
   );
 }

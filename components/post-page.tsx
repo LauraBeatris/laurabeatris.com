@@ -59,7 +59,15 @@ export async function PostPage({ slug, lang }: { slug: string; lang: Language })
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
       />
-      <BackHeader href="/blog" label="Blog" />
+      <BackHeader
+        href="/blog"
+        label="Blog"
+        actions={
+          languages.length > 1 ? (
+            <LanguageToggle slug={slug} current={lang} languages={languages} />
+          ) : null
+        }
+      />
 
       <main className="flex-1 pb-16 pt-8">
         <article lang={LANGUAGES[lang].htmlLang}>
@@ -67,17 +75,12 @@ export async function PostPage({ slug, lang }: { slug: string; lang: Language })
             <h1 className="title-depth text-pretty text-4xl font-semibold tracking-tight sm:text-5xl">
               <span>{post.title}</span>
             </h1>
-            <div className="mt-4 flex items-center justify-between gap-4">
-              <time
-                dateTime={post.publishedAt}
-                className="block font-mono text-sm text-muted"
-              >
-                {formatPostDate(post.publishedAt, lang)}
-              </time>
-              {languages.length > 1 ? (
-                <LanguageToggle slug={slug} current={lang} languages={languages} />
-              ) : null}
-            </div>
+            <time
+              dateTime={post.publishedAt}
+              className="mt-4 block font-mono text-sm text-muted"
+            >
+              {formatPostDate(post.publishedAt, lang)}
+            </time>
             <p className="mt-4 text-pretty text-xl leading-relaxed text-muted">
               {post.description}
             </p>
