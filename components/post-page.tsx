@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BackHeader } from "@/components/back-header";
 import { LanguageToggle } from "@/components/language-toggle";
+import { VisitorCount } from "@/components/visitor-count";
 import {
   formatPostDate,
   getPost,
@@ -75,12 +76,12 @@ export async function PostPage({ slug, lang }: { slug: string; lang: Language })
             <h1 className="title-depth text-pretty text-4xl font-semibold tracking-tight sm:text-5xl">
               <span>{post.title}</span>
             </h1>
-            <time
-              dateTime={post.publishedAt}
-              className="mt-4 block font-mono text-sm text-muted"
-            >
-              {formatPostDate(post.publishedAt, lang)}
-            </time>
+            <p className="mt-4 font-mono text-sm text-muted">
+              <time dateTime={post.publishedAt}>
+                {formatPostDate(post.publishedAt, lang)}
+              </time>
+              <VisitorCount slug={slug} lang={lang} />
+            </p>
             <p className="mt-4 text-pretty text-xl leading-relaxed text-muted">
               {post.description}
             </p>
