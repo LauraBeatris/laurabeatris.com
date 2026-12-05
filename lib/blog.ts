@@ -16,15 +16,51 @@ type PostModule = {
   metadata: PostMetadata;
 };
 
+/**
+ * The languages a post can be written in. English is `post.mdx` at
+ * /blog/<slug>; any other is `post.<lang>.mdx` next to it, at /blog/<slug>/<lang>.
+ */
+export const LANGUAGES = {
+  en: { label: "EN", name: "English", htmlLang: "en-US", ogLocale: "en_US" },
+  "pt-br": { label: "PT-BR", name: "Português", htmlLang: "pt-BR", ogLocale: "pt_BR" },
+} as const;
+
+export type Language = keyof typeof LANGUAGES;
+
+export const DEFAULT_LANGUAGE: Language = "en";
+
+export function isLanguage(value: string): value is Language {
+  return Object.hasOwn(LANGUAGES, value);
+}
+
+/** Where a post lives in a given language. */
+export function postPath(slug: string, lang: Language) {
+  return lang === DEFAULT_LANGUAGE ? `/blog/${slug}` : `/blog/${slug}/${lang}`;
+}
+
 const POSTS_DIRECTORY = path.join(process.cwd(), "content/blog");
 
 const showDrafts =
   process.env.NODE_ENV !== "production" || process.env.VERCEL_ENV === "preview";
 
-export async function getPost(slug: string) {
-  const post = (await import(`@/content/blog/${slug}/post.mdx`)) as PostModule;
+export async function getPost(slug: string, lang: Language = DEFAULT_LANGUAGE) {
+  const post = (
+    lang === DEFAULT_LANGUAGE
+      ? await import(`@/content/blog/${slug}/post.mdx`)
+      : await import(`@/content/blog/${slug}/post.${lang}.mdx`)
+  ) as PostModule;
 
-  return { slug, Content: post.default, metadata: post.metadata };
+  return { slug, lang, Content: post.default, metadata: post.metadata };
+}
+
+/** Every language a post is written in, English first. */
+export async function getPostLanguages(slug: string): Promise<Language[]> {
+  const files = await readdir(path.join(POSTS_DIRECTORY, slug));
+  const translations = files
+    .map((file) => /^post\.(.+)\.mdx$/.exec(file)?.[1])
+    .filter((lang): lang is Language => lang !== undefined && isLanguage(lang));
+
+  return [DEFAULT_LANGUAGE, ...translations];
 }
 
 export async function getPosts() {
@@ -38,8 +74,8 @@ export async function getPosts() {
     .sort((a, b) => b.metadata.publishedAt.localeCompare(a.metadata.publishedAt));
 }
 
-export function formatPostDate(publishedAt: string) {
-  return new Intl.DateTimeFormat("en", {
+export function formatPostDate(publishedAt: string, lang: Language = DEFAULT_LANGUAGE) {
+  return new Intl.DateTimeFormat(LANGUAGES[lang].htmlLang, {
     dateStyle: "long",
     timeZone: "UTC",
   }).format(new Date(publishedAt));

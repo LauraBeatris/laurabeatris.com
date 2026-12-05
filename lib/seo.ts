@@ -30,6 +30,8 @@ export function pageMetadata({
   path,
   card = "site",
   openGraph,
+  languages,
+  locale = "en_US",
 }: {
   title: string;
   description: string;
@@ -42,12 +44,17 @@ export function pageMetadata({
    */
   card?: string;
   openGraph?: Metadata["openGraph"];
+  /** The same page in other languages, as `{ "pt-BR": "/blog/post/pt-br" }`. */
+  languages?: Record<string, string>;
+  /** The page's Open Graph locale, e.g. "pt_BR". */
+  locale?: string;
 }): Metadata {
   return {
     title,
     description,
     alternates: {
       canonical: path,
+      ...(languages && { languages }),
       types: { "application/rss+xml": [{ url: FEED_PATH, title: `${SITE_NAME} — Blog` }] },
     },
     openGraph: {
@@ -55,7 +62,7 @@ export function pageMetadata({
       description,
       url: path,
       siteName: SITE_NAME,
-      locale: "en_US",
+      locale,
       type: "website",
       ...(card === "site" && { images: [SITE_CARD_IMAGE] }),
       // Written by scripts/og-video.ts: the card, with the signature writing
