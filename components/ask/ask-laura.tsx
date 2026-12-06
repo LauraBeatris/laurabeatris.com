@@ -26,8 +26,8 @@ import { toTranscript } from "@/lib/ask/transcript";
 const transport = new DefaultChatTransport<AskLauraUIMessage>({
   api: "/api/ask",
   // Send the recent words only, so a long conversation never outgrows the API
-  prepareSendMessagesRequest: ({ messages, trigger, messageId }) => ({
-    body: { messages: toTranscript(messages), trigger, messageId },
+  prepareSendMessagesRequest: ({ id, messages, trigger, messageId }) => ({
+    body: { id, messages: toTranscript(messages), trigger, messageId },
   }),
 });
 

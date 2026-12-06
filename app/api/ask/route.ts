@@ -1,3 +1,4 @@
+import { propagateAttributes } from "@langfuse/tracing";
 import { checkBotId } from "botid/server";
 import { after } from "next/server";
 import {
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
     return new Response("That conversation is too long.", { status: 413 });
   }
 
-  let payload: { messages?: unknown };
+  let payload: { id?: unknown; messages?: unknown };
 
   try {
     payload = JSON.parse(body);
@@ -103,14 +104,22 @@ export async function POST(request: Request) {
 
   if (everyoneWait > 0) return tooMany(everyoneWait);
 
-  // Runs once the answer has finished streaming
   after(flushTraces);
 
-  return createAgentUIStreamResponse({
-    agent: askLauraAgent,
-    uiMessages: transcript,
-    abortSignal: request.signal,
-    // Release the answer a word at a time, at a pace the page can write out
-    experimental_transform: smoothStream({ delayInMs: 22 }),
-  });
+  // Groups a visitor's questions into one Langfuse session. The id comes from
+  // the browser, so anything that isn't a short string is left out.
+  const sessionId =
+    typeof payload.id === "string" && payload.id.length <= 64
+      ? payload.id
+      : undefined;
+
+  return propagateAttributes({ traceName: "ask", sessionId }, () =>
+    createAgentUIStreamResponse({
+      agent: askLauraAgent,
+      uiMessages: transcript,
+      abortSignal: request.signal,
+      // Release the answer a word at a time, at a pace the page can write out
+      experimental_transform: smoothStream({ delayInMs: 22 }),
+    }),
+  );
 }
