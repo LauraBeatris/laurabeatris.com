@@ -1,4 +1,5 @@
 import { checkBotId } from "botid/server";
+import { after } from "next/server";
 import {
   createAgentUIStreamResponse,
   safeValidateUIMessages,
@@ -8,6 +9,7 @@ import { askLauraAgent, type AskLauraUIMessage } from "@/lib/ask/agent";
 import { MAX_QUESTION_LENGTH, toTranscript } from "@/lib/ask/transcript";
 import { createRateLimit, networkOf } from "@/lib/rate-limit";
 import { isOnSiteHost } from "@/lib/site";
+import { flushTraces } from "@/lib/telemetry";
 
 export const maxDuration = 30;
 
@@ -100,6 +102,9 @@ export async function POST(request: Request) {
   const everyoneWait = recordHour("everyone") || recordDay("everyone");
 
   if (everyoneWait > 0) return tooMany(everyoneWait);
+
+  // Runs once the answer has finished streaming
+  after(flushTraces);
 
   return createAgentUIStreamResponse({
     agent: askLauraAgent,

@@ -2,3 +2,4 @@
 allowBuilds:
   '@ffmpeg-installer/darwin-arm64': true
   '@ffmpeg-installer/linux-x64': true
+  protobufjs: false
