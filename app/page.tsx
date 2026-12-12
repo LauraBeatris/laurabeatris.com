@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Greeting } from "@/components/greeting";
 import { PenLoop } from "@/components/pen-loop";
+import { ProjectSheets } from "@/components/project-sheets";
 import { ResendLink } from "@/components/resend-link";
 import { Signature } from "@/components/signature";
 import { SiteFooter } from "@/components/site-footer";
@@ -97,6 +98,8 @@ export default function Home() {
             .
           </p>
         </div>
+
+        <ProjectSheets />
 
         <Signature className="mt-10 w-[7.5rem]" />
       </main>
