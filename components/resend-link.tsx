@@ -8,18 +8,18 @@ type Phase = "perched" | "flying" | "away" | "returning";
 /**
  * One continuous line, in CSS pixels from the word's top-left corner. It starts
  * straight under the word, its first dash level with the left edge of the R's stem
- * (not the box, which has a little side bearing), and runs to the perch, where the
- * resting plane's tail lines up with the right edge of the d. From there
- * it's the way out, traced from a pen sketch: up over a hump, down into a valley
- * and off to the top right.
+ * (not the box, which has a little side bearing). The plane perches on it under the
+ * d, its nose level with the d's stem, and takes off along the rest of the straight
+ * stretch before the way out, traced from a pen sketch: up over a hump, down into
+ * a valley and off to the top right.
  * The plane rides this exact path, so its trail can't drift out of sync.
- * The perch sits 12.25% along it (see `.plane` in globals.css).
+ * The perch sits 10.07% along it (see `.plane` in globals.css).
  */
 const FLIGHT_PATH =
   "M2.16 22.5C4.66 22.5 12.16 22.5 17.16 22.5C22.16 22.5 27.16 22.5 32.16 22.5C37.16 22.5 42.46 22.5 47.16 22.5C51.86 22.5 56.96 22.5 60.16 22.5C63.36 22.5 64.36 22.5 66.16 22.5C67.96 22.5 69.46 22.8 71.16 22.3C72.86 21.8 74.86 21.1 76.16 19.5C77.46 17.9 78.36 15.3 78.86 12.5C79.36 9.8 79.36 7.3 79.36 3C79.46 -1.3 77.56 -3.7 79.16 -13C80.76 -22.3 82.66 -41.3 89.16 -53C95.66 -64.7 109.16 -75.7 118.16 -83C127.16 -90.3 133.96 -95.8 143.16 -97C152.36 -98.3 163.46 -97.2 173.16 -90.5C182.86 -83.8 191.96 -66.2 201.16 -57C210.36 -47.8 219.96 -37.4 228.16 -35.5C236.46 -33.6 243.56 -40.3 250.66 -45.5C257.76 -50.8 263.96 -58.7 270.66 -67C277.36 -75.3 283.06 -84.2 290.66 -95.5C298.26 -106.8 306.26 -121.3 316.16 -135C326.06 -148.8 344.46 -170.8 350.16 -178";
 
 const FLIGHT_LENGTH = 522.2;
-const PERCH_DISTANCE = 64;
+const PERCH_DISTANCE = 52.59;
 const TRAIL_MASK_ID = "resend-plane-trail";
 
 /**
@@ -163,7 +163,7 @@ export function ResendLink() {
 
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-[66.16px] top-[22.5px] text-foreground"
+        className="pointer-events-none absolute left-[54.75px] top-[22.5px] text-foreground"
       >
         {SPARKLES.map((sparkle) => (
           <Sparkle key={`${sparkle.x},${sparkle.y}`} {...sparkle} />
