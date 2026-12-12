@@ -303,7 +303,7 @@
   .plane {
     pointer-events: none;
     offset-rotate: auto;
-    offset-distance: 10.07%;
+    offset-distance: 10.64%;
   }
 
   [data-plane="perched"] .plane {
@@ -455,7 +455,7 @@
   .plane-shadow {
     color: var(--plane-shadow);
     offset-rotate: auto;
-    offset-distance: 10.07%;
+    offset-distance: 10.64%;
     translate: 1.5px 3px;
   }
 
@@ -491,7 +491,7 @@
   }
 
   .plane-trail-reveal {
-    stroke-dashoffset: 0.8993;
+    stroke-dashoffset: 0.8936;
   }
 
   /* Just past 1 so no sliver of the eraser shows before it starts */
@@ -501,7 +501,7 @@
 
   @keyframes plane-fly {
     from {
-      offset-distance: 10.07%;
+      offset-distance: 10.64%;
     }
     to {
       offset-distance: 100%;
@@ -510,7 +510,7 @@
 
   @keyframes plane-trail-reveal {
     from {
-      stroke-dashoffset: 0.8993;
+      stroke-dashoffset: 0.8936;
     }
     to {
       stroke-dashoffset: 0;
@@ -625,7 +625,7 @@
       offset-distance: 0%;
     }
     to {
-      offset-distance: 10.07%;
+      offset-distance: 10.64%;
     }
   }
 
@@ -634,7 +634,7 @@
       stroke-dashoffset: 1.001;
     }
     to {
-      stroke-dashoffset: 0.8993;
+      stroke-dashoffset: 0.8936;
     }
   }
 
