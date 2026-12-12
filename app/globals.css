@@ -303,7 +303,7 @@
   .plane {
     pointer-events: none;
     offset-rotate: auto;
-    offset-distance: 12.25%;
+    offset-distance: 10.64%;
   }
 
   [data-plane="perched"] .plane {
@@ -455,7 +455,7 @@
   .plane-shadow {
     color: var(--plane-shadow);
     offset-rotate: auto;
-    offset-distance: 12.25%;
+    offset-distance: 10.64%;
     translate: 1.5px 3px;
   }
 
@@ -491,7 +491,7 @@
   }
 
   .plane-trail-reveal {
-    stroke-dashoffset: 0.8775;
+    stroke-dashoffset: 0.8936;
   }
 
   /* Just past 1 so no sliver of the eraser shows before it starts */
@@ -501,7 +501,7 @@
 
   @keyframes plane-fly {
     from {
-      offset-distance: 12.25%;
+      offset-distance: 10.64%;
     }
     to {
       offset-distance: 100%;
@@ -510,7 +510,7 @@
 
   @keyframes plane-trail-reveal {
     from {
-      stroke-dashoffset: 0.8775;
+      stroke-dashoffset: 0.8936;
     }
     to {
       stroke-dashoffset: 0;
@@ -625,7 +625,7 @@
       offset-distance: 0%;
     }
     to {
-      offset-distance: 12.25%;
+      offset-distance: 10.64%;
     }
   }
 
@@ -634,7 +634,7 @@
       stroke-dashoffset: 1.001;
     }
     to {
-      stroke-dashoffset: 0.8775;
+      stroke-dashoffset: 0.8936;
     }
   }
 
@@ -1790,5 +1790,217 @@ html:has(.ask[data-conversation]) {
         transform: none;
       }
     }
+  }
+}
+
+/* The share card that rides next to the pointer on /projects. Printed on the */
+/* same sheet as everything else: a thin edge and a shadow that only lifts it a little */
+@layer components {
+  .project-preview {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+    background-color: hsl(var(--border));
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.06),
+      0 2px 4px rgb(0 0 0 / 0.06),
+      0 12px 32px -8px rgb(0 0 0 / 0.18);
+    opacity: 0;
+    transform: scale(0.96);
+    transform-origin: center bottom;
+    /* Leaving is quicker than arriving: the visitor has already moved on */
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms ease-out;
+  }
+
+  [data-side="below"] > .project-preview {
+    transform-origin: center top;
+  }
+
+  .project-preview[data-open] {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+  }
+
+  .dark .project-preview {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 12px 32px -8px rgb(0 0 0 / 0.6);
+  }
+
+  /* Every card is stacked and loaded; swapping rows only flips which one shows, */
+  /* with no fade, so moving down the list reads as one card changing its picture */
+  .project-preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+  }
+
+  .project-preview img[data-shown] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-preview,
+    .project-preview[data-open] {
+      transform: none;
+    }
+  }
+}
+
+/* Projects on the home page, dealt out as loose sheets of paper: tilted, */
+/* overlapping, each one straightened and lifted off the pile on hover. */
+/* Two layers per sheet, so no two motions ever fight over one transform: */
+/* the slot (the link) holds the place, deals in once and catches the pointer; */
+/* the sheet inside does the lifting. The slot never moves on hover, so a */
+/* pointer near a sheet's lower edge can't make it rise out from under itself. */
+/* Outside Tailwind's layers on purpose: its component layer rewrites */
+/* selectors like ".sheet-slot:hover > .sheet" and breaks them */
+.sheets {
+  position: relative;
+  aspect-ratio: 10 / 3.1;
+}
+
+.sheet-slot {
+  position: absolute;
+  top: 8%;
+  width: 46%;
+  aspect-ratio: 1200 / 630;
+  border-radius: 8px;
+  outline: none;
+  /* One-time entrance, on the slot only: keyframes are fine for what never */
+  /* needs reversing, and here they can't collide with the hover below */
+  animation: sheet-deal 420ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.sheet-slot:nth-child(1) { left: 0; --r: -4deg; --i: 0; z-index: 1; }
+/* Set lower than the others by moving its slot, not its sheet, so the */
+/* sheet at rest fills exactly the box that catches the pointer */
+.sheet-slot:nth-child(2) { left: 27%; top: 12.5%; --r: 1.5deg; --i: 1; z-index: 2; }
+.sheet-slot:nth-child(3) { left: 54%; --r: 5deg; --i: 2; z-index: 1; }
+
+.sheet {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: hsl(var(--border));
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 10px 24px -10px rgb(0 0 0 / 0.25);
+  transform: translateY(var(--y, 0)) rotate(var(--r));
+  transform-origin: 50% 100%;
+  /* A transition, so leaving halfway turns around from where it is */
+  transition: transform 240ms var(--ease-out);
+  /* Only the slot is hit-tested. The sheet's tilted corners and its lifted */
+  /* position never decide whether the pointer is on it, so lifting can't */
+  /* take the sheet out from under the pointer and drop it again */
+  pointer-events: none;
+}
+
+/* The lifted shadow is drawn once and faded in: opacity is composited, */
+/* where a transitioning box-shadow would repaint on every frame */
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 18px 36px -12px rgb(0 0 0 / 0.3);
+  opacity: 0;
+  transition: opacity 240ms var(--ease-out);
+  pointer-events: none;
+}
+
+.dark .sheet {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 10px 24px -10px rgb(0 0 0 / 0.7);
+}
+
+.dark .sheet::after {
+  box-shadow: 0 18px 36px -12px rgb(0 0 0 / 0.8);
+}
+
+/* Rounded on its own: no overflow clip on the sheet, which would cut off */
+/* the lifted shadow */
+.sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+/* Picked up: straightened, lifted off the pile, on top of the others */
+@media (hover: hover) and (pointer: fine) {
+  .sheet-slot:hover {
+    z-index: 3;
+  }
+
+  .sheet-slot:hover > .sheet {
+    --r: 0deg;
+    --y: -6%;
+  }
+
+  .sheet-slot:hover > .sheet::after {
+    opacity: 1;
+  }
+}
+
+.sheet-slot:active > .sheet {
+  transform: translateY(var(--y, 0)) rotate(var(--r)) scale(0.98);
+  transition-duration: 120ms;
+}
+
+.sheet-slot:focus-visible {
+  z-index: 3;
+}
+
+.sheet-slot:focus-visible > .sheet {
+  outline: 2px solid hsl(var(--accent));
+  outline-offset: 3px;
+}
+
+@keyframes sheet-deal {
+  from {
+    opacity: 0;
+    /* Undoes the sheet's tilt, so it lands straight and settles crooked */
+    transform: translateY(24px) rotate(calc(var(--r) * -1));
+  }
+}
+
+/* Reduced motion: the sheets fade in and stay where they lie. Hover still */
+/* answers, with the shadow alone */
+@media (prefers-reduced-motion: reduce) {
+  .sheet-slot {
+    animation-name: sheet-fade;
+  }
+
+  .sheet,
+  .sheet-slot:active > .sheet {
+    transition: none;
+  }
+
+  .sheet-slot:hover > .sheet {
+    --r: inherit;
+    --y: inherit;
+  }
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
   }
 }

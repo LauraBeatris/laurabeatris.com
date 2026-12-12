@@ -7,17 +7,19 @@ type Phase = "perched" | "flying" | "away" | "returning";
 
 /**
  * One continuous line, in CSS pixels from the word's top-left corner. It starts
- * straight under the word and runs to the perch just past its last letter. From there
- * it's the way out, traced from a pen sketch: up over a hump, down into a valley
- * and off to the top right.
+ * straight under the word, its first dash level with the left edge of the R's stem
+ * (not the box, which has a little side bearing). The plane perches on it with its
+ * tail level with the left edge of the d, and takes off along the rest of the straight
+ * stretch before the way out, traced from a pen sketch: up over a hump, down into
+ * a valley and off to the top right.
  * The plane rides this exact path, so its trail can't drift out of sync.
- * The perch sits 12.25% along it (see `.plane` in globals.css).
+ * The perch sits 10.64% along it (see `.plane` in globals.css).
  */
 const FLIGHT_PATH =
-  "M0 22.5C2.5 22.5 10 22.5 15 22.5C20 22.5 25 22.5 30 22.5C35 22.5 40.3 22.5 45 22.5C49.7 22.5 54.8 22.5 58 22.5C61.2 22.5 62.2 22.5 64 22.5C65.8 22.5 67.3 22.8 69 22.3C70.7 21.8 72.7 21.1 74 19.5C75.3 17.9 76.2 15.3 76.7 12.5C77.2 9.8 77.2 7.3 77.2 3C77.3 -1.3 75.4 -3.7 77 -13C78.6 -22.3 80.5 -41.3 87 -53C93.5 -64.7 107 -75.7 116 -83C125 -90.3 131.8 -95.8 141 -97C150.2 -98.3 161.3 -97.2 171 -90.5C180.7 -83.8 189.8 -66.2 199 -57C208.2 -47.8 217.8 -37.4 226 -35.5C234.3 -33.6 241.4 -40.3 248.5 -45.5C255.6 -50.8 261.8 -58.7 268.5 -67C275.2 -75.3 280.9 -84.2 288.5 -95.5C296.1 -106.8 304.1 -121.3 314 -135C323.9 -148.8 342.3 -170.8 348 -178";
+  "M2.16 22.5C4.66 22.5 12.16 22.5 17.16 22.5C22.16 22.5 27.16 22.5 32.16 22.5C37.16 22.5 42.46 22.5 47.16 22.5C51.86 22.5 56.96 22.5 60.16 22.5C63.36 22.5 64.36 22.5 66.16 22.5C67.96 22.5 69.46 22.8 71.16 22.3C72.86 21.8 74.86 21.1 76.16 19.5C77.46 17.9 78.36 15.3 78.86 12.5C79.36 9.8 79.36 7.3 79.36 3C79.46 -1.3 77.56 -3.7 79.16 -13C80.76 -22.3 82.66 -41.3 89.16 -53C95.66 -64.7 109.16 -75.7 118.16 -83C127.16 -90.3 133.96 -95.8 143.16 -97C152.36 -98.3 163.46 -97.2 173.16 -90.5C182.86 -83.8 191.96 -66.2 201.16 -57C210.36 -47.8 219.96 -37.4 228.16 -35.5C236.46 -33.6 243.56 -40.3 250.66 -45.5C257.76 -50.8 263.96 -58.7 270.66 -67C277.36 -75.3 283.06 -84.2 290.66 -95.5C298.26 -106.8 306.26 -121.3 316.16 -135C326.06 -148.8 344.46 -170.8 350.16 -178";
 
 const FLIGHT_LENGTH = 522.2;
-const PERCH_DISTANCE = 64;
+const PERCH_DISTANCE = 55.56;
 const TRAIL_MASK_ID = "resend-plane-trail";
 
 /**
@@ -161,7 +163,7 @@ export function ResendLink() {
 
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-[64px] top-[22.5px] text-foreground"
+        className="pointer-events-none absolute left-[57.72px] top-[22.5px] text-foreground"
       >
         {SPARKLES.map((sparkle) => (
           <Sparkle key={`${sparkle.x},${sparkle.y}`} {...sparkle} />
