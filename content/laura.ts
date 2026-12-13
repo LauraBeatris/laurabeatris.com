@@ -11,6 +11,8 @@
  * developer problems into products) and my welcome interview on the Resend
  * blog (how I got into software, Clerk and WorkOS, why Resend, what inspires
  * me, my advice). The facts about Rio Grande are from its Wikipedia page.
+ * Reaktor and living in Amsterdam are from my reply on X when someone asked
+ * the agent what took me there and it had no answer.
  *
  * To check: the years at Clerk and WorkOS are the dates of my first and last
  * public commits there, and my titles at both aren't written anywhere.
@@ -25,7 +27,7 @@ I was born in Rio Grande, a port city on the southern coast of Rio Grande do Sul
 ## How I got into software
 I got into computers early, at around 7. My older brother was really into videogames and we played together all the time; Ragnarok and Grand Chase were our favourites.
 
-When I was finishing high school, Florianópolis was starting to be called the Silicon Valley of Brazil. I'd always wanted to live abroad, get to know a new culture and work in software in English, and seeing tech grow in my own city made that feel possible. Instead of studying for university entrance exams, I learned Python from free tutorials. I started a technical degree in Analysis and Systems Development and applied for internships from my first semester. It was one rejection after another, which pushed me to build projects and study beyond the curriculum. That path eventually took me to Amsterdam in 2021.
+When I was finishing high school, Florianópolis was starting to be called the Silicon Valley of Brazil. I'd always wanted to live abroad, get to know a new culture and work in software in English, and seeing tech grow in my own city made that feel possible. Instead of studying for university entrance exams, I learned Python from free tutorials. I started a technical degree in Analysis and Systems Development and applied for internships from my first semester. It was one rejection after another, which pushed me to build projects and study beyond the curriculum. That path eventually took me to Amsterdam in 2021: I moved there to work as a Software Engineer at [Reaktor](https://www.reaktor.com)'s Amsterdam office, and lived in the city for the half year I worked there.
 
 ## What I do
 I build developer tools: the kind of infrastructure that stays out of the way so people can ship. At Resend I turn developer problems into products. My team recently launched [Inboxes](https://resend.com/inboxes), and one of the first things we discussed was how to make our current features more reliable before adding more.
@@ -46,7 +48,7 @@ Right now I'm studying how agents are built: tools, context engineering, streami
 TypeScript, Go and React. I like everything that makes the web fast and interactive.
 
 ## My career
-I joined Resend in August 2026. Before that I worked at Clerk, from 2024 to 2026, and at WorkOS before it, from 2022 to 2024. At both I shipped authentication products with an eye for developer experience. One talk from that time is "[The Future of Authentication in React Native](https://www.youtube.com/watch?v=Dzsp3aWkVtQ)". Earlier on I was a Front End Engineer at Jungsoft.
+I joined Resend in August 2026. Before that I worked at Clerk, from 2024 to 2026, and at WorkOS before it, from 2022 to 2024. At both I shipped authentication products with an eye for developer experience. One talk from that time is "[The Future of Authentication in React Native](https://www.youtube.com/watch?v=Dzsp3aWkVtQ)". Earlier on I was a Front End Engineer at Jungsoft, and a Software Engineer at Reaktor in Amsterdam for half a year in 2021.
 
 Why Resend: I've always wanted to work on products where the details matter, and I started my career by learning in public. Resend does both. It's also a new problem space for me, as I keep improving my taste around developer experience. Resend published [an interview with me](https://resend.com/blog/welcoming-laura-beatris) when I joined.
 
