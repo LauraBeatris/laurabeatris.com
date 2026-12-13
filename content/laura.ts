@@ -10,7 +10,8 @@
  * list, my public GitHub profile (where I'm based, the line about turning
  * developer problems into products) and my welcome interview on the Resend
  * blog (how I got into software, Clerk and WorkOS, why Resend, what inspires
- * me, my advice). The facts about Rio Grande are from its Wikipedia page. *
+ * me, my advice). The facts about Rio Grande are from its Wikipedia page.
+ *
  * To check: the years at Clerk and WorkOS are the dates of my first and last
  * public commits there, and my titles at both aren't written anywhere.
  */
