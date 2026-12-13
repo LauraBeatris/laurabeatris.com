@@ -48,7 +48,7 @@ Right now I'm studying how agents are built: tools, context engineering, streami
 TypeScript, Go and React. I like everything that makes the web fast and interactive.
 
 ## My career
-I joined Resend in August 2026. Before that I worked at Clerk, from 2024 to 2026, and at WorkOS before it, from 2022 to 2024. At both I shipped authentication products with an eye for developer experience. One talk from that time is "[The Future of Authentication in React Native](https://www.youtube.com/watch?v=Dzsp3aWkVtQ)". Earlier on I was a Front End Engineer at Jungsoft, and a Software Engineer at Reaktor in Amsterdam for half a year in 2021.
+I joined Resend in August 2026. Before that I worked at Clerk, from 2024 to 2026, and at WorkOS before it, from 2022 to 2024. At both I shipped authentication products with an eye for developer experience. One talk from that time is "[The Future of Authentication in React Native](https://www.youtube.com/watch?v=Dzsp3aWkVtQ)". Earlier in my career, I went to live in Amsterdam as a Software Engineer at Reaktor, for half a year in 2021.
 
 Why Resend: I've always wanted to work on products where the details matter, and I started my career by learning in public. Resend does both. It's also a new problem space for me, as I keep improving my taste around developer experience. Resend published [an interview with me](https://resend.com/blog/welcoming-laura-beatris) when I joined.
 
