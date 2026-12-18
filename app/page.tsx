@@ -104,7 +104,7 @@ export default function Home() {
         <Signature className="mt-10 w-[7.5rem]" />
       </main>
 
-      <SiteFooter showSignature={false} showCompany />
+      <SiteFooter showSignature={false} />
     </div>
   );
 }
