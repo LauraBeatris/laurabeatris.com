@@ -1,5 +1,16 @@
 import createMDX from "@next/mdx";
 import { withBotId } from "botid/next/config";
+import { COMPANY_PATH, COMPANY_SUBDOMAIN } from "./lib/company.ts";
+import { SITE_HOST, SITE_URL } from "./lib/site.ts";
+
+// The company page's address. Also answers on <subdomain>.localhost, to see it
+// the way visitors will without leaving this machine
+const onCompanyHost = [
+  {
+    type: "host",
+    value: `${COMPANY_SUBDOMAIN}\\.(?:${SITE_HOST.replaceAll(".", "\\.")}|localhost)`,
+  },
+];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -8,10 +19,25 @@ const nextConfig = {
   // endpoint anyone can call to have images resized at my expense, so no path
   // or host is allowed through it.
   images: { unoptimized: true, localPatterns: [], remotePatterns: [] },
+  async rewrites() {
+    return {
+      // Before the app's own pages, or "/" would be the personal home page
+      beforeFiles: [
+        { source: "/", has: onCompanyHost, destination: COMPANY_PATH },
+      ],
+    };
+  },
   // Addresses that used to be pages. Google still asks for them and reports
   // each 404, so send each to the closest page there is now.
   async redirects() {
     return [
+      // Personal pages stay on the personal address
+      {
+        source: "/:page(blog|projects|talks|ask)/:rest*",
+        has: onCompanyHost,
+        destination: `${SITE_URL}/:page/:rest*`,
+        permanent: true,
+      },
       // The site before 2024: an about page and a learning journal
       { source: "/about", destination: "/", permanent: true },
       { source: "/learning-journal", destination: "/blog", permanent: true },

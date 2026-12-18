@@ -56,11 +56,14 @@ export function ogCard({
   title,
   description,
   signature,
+  site = SITE,
 }: {
   title: string;
   description: string;
   /** An SVG document from `signatureSvg`. */
   signature: string;
+  /** The address in the corner, when it isn't the personal site's. */
+  site?: string;
 }) {
   const h = React.createElement;
 
@@ -122,16 +125,24 @@ export function ogCard({
         width: SIGNATURE_WIDTH,
         height: (SIGNATURE_WIDTH * SIGNATURE_VIEWBOX.height) / SIGNATURE_VIEWBOX.width,
       }),
-      h("div", { style: { fontFamily: "Geist Mono", fontSize: 26, color: MUTED } }, SITE),
+      h("div", { style: { fontFamily: "Geist Mono", fontSize: 26, color: MUTED } }, site),
     ),
   );
 }
 
-export async function loadOgFonts({ title, description }: { title: string; description: string }) {
+export async function loadOgFonts({
+  title,
+  description,
+  site = SITE,
+}: {
+  title: string;
+  description: string;
+  site?: string;
+}) {
   const fonts = await Promise.all([
     loadFont("Geist", "Geist", 600, title),
     loadFont("Geist", "Geist", 400, description),
-    loadFont("Geist Mono", "Geist+Mono", 400, SITE),
+    loadFont("Geist Mono", "Geist+Mono", 400, site),
   ]);
 
   return fonts.flat();

@@ -1,5 +1,5 @@
 /** The one address the live site is meant to be reached on. */
-const SITE_HOST = "laurabeatris.com";
+export const SITE_HOST = "laurabeatris.com";
 
 /** Where every canonical link, sitemap entry and feed item points. */
 export const SITE_URL = `https://${SITE_HOST}`;

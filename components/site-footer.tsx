@@ -1,11 +1,15 @@
 import { EmailMe } from "@/components/email-me";
 import { Signature } from "@/components/signature";
 import { socials } from "@/content/laura";
+import { COMPANY_LEGAL_NAME, COMPANY_URL } from "@/lib/company";
 
 export function SiteFooter({
   showSignature = true,
+  showCompany = false,
 }: {
   showSignature?: boolean;
+  /** A last, quiet line with the company behind the apps. */
+  showCompany?: boolean;
 }) {
   return (
     <footer>
@@ -37,6 +41,16 @@ export function SiteFooter({
           </ul>
         </nav>
       </div>
+      {showCompany && (
+        <p className="-mt-4 pb-8 text-sm text-muted">
+          <a
+            href={COMPANY_URL}
+            className="-my-2.5 inline-block py-2.5 transition-colors hover:text-foreground active:text-foreground"
+          >
+            {COMPANY_LEGAL_NAME}
+          </a>
+        </p>
+      )}
     </footer>
   );
 }
