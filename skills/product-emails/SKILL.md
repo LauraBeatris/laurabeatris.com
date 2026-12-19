@@ -1,6 +1,6 @@
 ---
 name: product-emails
-description: Use when deciding which emails a product should send its users, or when planning, writing, or reviewing onboarding and activation sequences, behavioral or usage-triggered emails (limits, spikes, misuse), or feature launch and beta announcements.
+description: Lifecycle emails for a product's users. Use when planning which emails to send, or writing or reviewing onboarding sequences, usage-triggered alerts and nudges, or launch, beta, and price-change announcements.
 license: MIT
 metadata:
   author: Laura Beatris
@@ -11,31 +11,33 @@ metadata:
 
 # Product Emails
 
-Product emails are part of the product's interface. Each one exists to cause a **target action**: one thing the user does in the product after reading it. An email with no target action doesn't get sent. Notices the user must have are the exception: there, the action may be "nothing, unless you want to change something".
+Every email earns its send with a **target action**: one thing the reader does in the product because of it. **Essential** emails go out even when there's nothing to do. Those are the ones a user would be harmed by missing: receipts, security notices, an upcoming charge, price increase, or cutoff, and the product failing at its job for them, such as a broken integration.
 
-If you're asked for an email that fails this test, say why, offer the in-product version, and draft an alternative with a real target action.
-
-| Type | Job | Reference |
-|------|-----|-----------|
+| Type | Job | Read before planning or writing one |
+|------|-----|-------------------------------------|
 | Onboarding | Move a new user to activation, then to the next habit | [onboarding.md](references/onboarding.md) |
 | Behavioral | Step in before a user hits a bad outcome | [behavioral.md](references/behavioral.md) |
-| Announcement | Tell the people affected that something changed | [announcements.md](references/announcements.md) |
+| Announcement | Tell the people affected what changed | [announcements.md](references/announcements.md) |
 
-Asked for one email or one type? Read that reference, then do every step below for that type only. Asked what to send in general? Cover all three, in table order.
+Pick the path that matches the request:
+
+- **Plan what to send**: all three types, every step. Write copy for the rows that ship first. With no change to announce yet, give the tier table from announcements.md in place of announcement rows.
+- **Write one email**: its type only, every step. If it has no target action, say so, put the message in the product instead, and draft an alternative that earns its send.
+- **Review existing emails**: step 1, then fill in the step 2 table from what is live, one row per email, plus a row for each essential email that is missing. Report each cell that is empty or wrong, each cross-row rule that is broken, and each copy rule from step 3 that fails, worst harm to the user first. Done when every row has a verdict (keep, fix, drop, or add) and each fix or add has its corrected row and copy.
+
+With no codebase to read, work from what the user told you and finish at step 3, adding a short note on testing and measuring.
 
 ## 1. Read the product
 
-Look in the codebase, analytics, and existing templates for:
+Find, in the codebase, analytics, and existing templates:
 
-- the signup path, and the **activation event**: the first moment a user gets what they came for
+- the signup path and the **activation event**: the first moment a user gets what they came for
 - actions that go with retention or payment
 - limits, quotas, billing thresholds, and common failure states
 - every email already sent, with its trigger
-- the events already tracked, and how fresh that data is where emails are triggered
+- the events already tracked, and how long each takes to reach the email tool
 
-Done when you can point to a source for each item, or have listed it as unknown. Ask the user about an unknown activation event, and carry on with a labeled assumption while you wait. Label every other guess the same way.
-
-With no codebase to read, work from what the user told you, and stop after step 3 with a short note on how to test and measure.
+Done when each item has a source or is listed as unknown. Ask the user about an unknown activation event, and carry on with a labeled assumption. Label every other guess the same way.
 
 ## 2. Write the plan
 
@@ -45,53 +47,55 @@ One row per email:
 |-------|------|----|---------|-------|---------------|-------|-------|
 | Install reminder | Onboarding | The user who signed up | 1 hour after `user.signed_up` | No `sdk.installed` | Install the SDK | Onboarding | Once per user |
 
-- **To**: the person who can do the target action, which is often an admin or an owner.
+- **To**: the person able to do the target action, often an admin or owner.
 - **Trigger**: a tracked event plus any delay, or `manual` or a schedule for announcements. Mark events that need instrumenting as `new`.
-- **Guard**: the condition checked at the moment of sending, against current data. The usual guard is "hasn't done the target action yet". Checking only when the sequence starts sends install reminders to people who installed an hour ago.
-- **Topic**: the subscription list the user can leave without leaving the others. Write `None (essential)` for essential emails.
+- **Guard**: the condition checked at the moment of sending, against live data. Usually "hasn't done the target action yet". Where data arrives by periodic sync, query the product database when sending, or make the delay longer than the worst sync lag.
+- **Topic**: a subscription list the user can leave while keeping the others, such as onboarding, product announcements, or newsletter. `None (essential)` for essential emails.
 - **Limit**: how often one person can get this email.
 
-Then set the rules that apply across rows:
+Then set the rules across rows:
 
-- **Essential emails**: the ones a user would be harmed by missing. Receipts, security notices, an upcoming charge, price increase, or cutoff, and the product failing to do its job for them, such as a broken integration. They skip the cap, the topics, and the onboarding hold. Keep promotion out of them.
-- **Frequency cap**: one non-essential email per person every 2 days is a good default, counted across every type.
-- **Priority**: which email wins when two are due inside the cap. The loser is dropped or re-checked against its guard later, never queued blindly.
-- **Onboarding comes first**: hold non-essential behavioral emails until the user activates or the sequence ends.
+- **Frequency cap**: one email per person every 2 days by default, counted across all types.
+- **Priority**: which email wins when two are due inside the cap. The other is dropped, or waits and has its guard checked again.
+- **Onboarding hold**: behavioral emails wait until the user activates or the sequence ends.
+- **Essential emails bypass the cap, the topics, and the hold**, and carry only the notice and the way to fix the problem.
 
-Done when every row has every cell filled and no two rows can reach the same person inside the cap without a stated winner.
+Mark the one to three rows that ship first: the smallest set that helps users stuck before activation or about to be harmed.
 
-Start small. One install or first-step reminder that is live beats a ten-email sequence that isn't. Mark which rows ship first.
+Done when every cell is filled, every possible collision inside the cap has a stated winner, and the first rows to ship are marked.
 
 ## 3. Write the copy
 
-For each email, in this order:
+Each email, in this order:
 
-1. **Subject**: what happened or what changed, in the reader's terms.
-2. **First line**: the reason this person got this email now.
-3. **Detail**: the data that makes it theirs, such as which project, how much, or since when.
+1. **Subject**: what happened or changed, in the reader's terms.
+2. **First line**: why this person got this email now.
+3. **Detail**: facts from their account, such as which project, how much, and since when.
 4. **One call to action**: the target action, linked to the exact screen where it happens.
 
-Use the product's own voice, taken from its UI and existing emails. Teach the reader how to do the thing. Personalize with facts from their account; a first name is fine, and invented familiarity ("I noticed you've been busy!") is not.
+Write in the product's own voice, taken from its UI and existing emails. Teach the reader how to do the thing. Get personal through account facts; a first name is the limit of familiarity.
 
-Done when the email would make no sense sent to someone who didn't match its trigger.
+Done when each email would make no sense to someone who didn't match its trigger.
 
 ## 4. Build it
 
-Use the project's existing email provider and event pipeline. Build from one shared template so every email looks like the same product.
+Build every email from one shared template.
 
-- Sending with Resend: use the `resend` skill if it's installed. Sequences are automations, announcements are broadcasts, and subscription lists are topics.
-- Consent, unsubscribe, and transactional or marketing classification: settle these before anything goes live, with the `email-best-practices` skill if it's installed. Most emails planned here count as marketing.
+- **Consent, unsubscribe, and transactional or marketing classification**: settle these first, with the `email-best-practices` skill if it's installed. Most emails planned here count as marketing.
+- **Sending with Resend**: use the `resend` skill if it's installed. Sequences are automations, announcements are broadcasts, and subscription lists are topics.
 
 Both skills come from [resend/resend-skills](https://github.com/resend/resend-skills).
 
-Leave sends disabled, and send only to test addresses, until the user approves going live.
+Keep sends disabled, with test addresses only, until the user approves going live.
 
-Done when you have tested each email against a user who should get it, a user whose guard should block it, and a user who trips the trigger twice.
+Done when each email has been tested against a user who should get it, a user its guard should block, and a user who trips the trigger twice.
 
-## 5. Judge the result
+## 5. Set up the measurement
 
-Measure the share of recipients who did the target action within a set window, against similar users who didn't get the email. For essential emails, compare with the period before launch instead, because nobody should be denied a warning for a test. Treat opens and clicks as rough signals: privacy proxies and security scanners inflate both. Drop any email that doesn't move its action.
+For each email, name the metric (the share of recipients who did the target action), the window, and the comparison: a holdout group, or the period before launch for essential emails, since everyone must get those. Opens and clicks are rough signals, inflated by privacy proxies and security scanners.
+
+Done when each email has all three and a date to decide whether to keep, change, or drop it.
 
 ---
 
-Based on [Every product needs email](https://newsletter.posthog.com/p/every-product-needs-email) by Ian Vanagas at PostHog. This skill is an independent adaptation and isn't affiliated with PostHog.
+Adapted from [Every product needs email](https://newsletter.posthog.com/p/every-product-needs-email) by Ian Vanagas at PostHog. Not affiliated with PostHog.

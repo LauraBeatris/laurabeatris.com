@@ -1,7 +1,5 @@
 # Behavioral Emails
 
-A behavioral email steps in when a user is heading for a bad outcome, or is doing something the hard way.
-
 ## Find the moments
 
 Look for outcomes users regret, then work back to the last event where a warning still helps.
@@ -20,22 +18,19 @@ Common moments:
 - a limit, card, key, or integration is about to expire or stop working
 - a task was done by hand that the product can automate
 
-For each one, instrument the event **before** the bad outcome, while there's still time to act. If the outcome then happens and something stops working, send a second email that says what stopped and how to restore it.
+## Set the trigger
 
-Check who the trigger misses. A spending limit warning never reaches customers who didn't set a limit, so give them a trigger based on unusual usage or the projected bill. Accounts with no history need a fixed amount instead of a comparison. Test thresholds against past incidents: would the email have gone out, and how early?
+- **Before the bad outcome**, while there's still time to act. If it then happens and something stops working, send a second email that says what stopped and how to restore it.
+- **Cover who the trigger misses.** A spending limit warning never reaches customers with no limit, so give them one based on unusual usage or the projected bill. Accounts with no history need a fixed amount instead of a comparison.
+- **Test thresholds against past incidents**: would the email have gone out, and how early?
+- **Deduplicate per occurrence.** Key each alert to the thing it warns about, such as account + limit + billing period, so crossing 80% twice in a month sends one email and next month can send another. Tips go once per user.
+- **When several alerts are due together**, send the most serious one. Roll repeats from a noisy trigger into one email per day.
 
-## Check that it earns a send
-
-Send it only if the reader should now do something different. Congratulations, streaks, and "you completed a task" fail that check, and they teach users to ignore the email that matters. Put those in the product.
+Sort each one by what the reader loses without it. "You'll be charged more" and "your forms will stop working" are essential. "You can't add an 11th project" is not, because nothing they have breaks. "There's a faster way to do this" is a tip. "You completed a task" belongs in the product.
 
 ## Copy
 
-Connect every line to the trigger:
-
-1. Say what happened: "Acme used three times its normal API calls yesterday."
-2. Show the data: which project, by how much, since when.
-3. Say what happens if nothing changes: the charge, the cutoff, the date.
-4. End with the fix, linked to the exact screen.
+Before the call to action, add what happens if nothing changes: the charge, the cutoff, the date.
 
 ```
 Subject: You've used 80% of your free events
@@ -48,10 +43,4 @@ At this pace you'll reach the limit around June 24. After that, new events are d
 [Review your usage]
 ```
 
-Effort belongs in the trigger and the data. PostHog tested tailored copy against a generic version for one audience and saw the same conversion.
-
-## Limits
-
-- **Deduplicate per occurrence.** Key each alert to the thing it warns about, such as account + limit + billing period, so crossing 80% twice in a month sends one email and next month can send another.
-- **Nudges go once.** A tip about a better way to work is sent once per user.
-- **Split essential from helpful.** "You'll be charged more" and "your integration stopped working" are essential. "There's a faster way to do this" is not, and waits its turn.
+Spend effort on the trigger and the account data before tailoring the wording by audience.

@@ -49,6 +49,21 @@
         "Sends the pricing change to the affected teams and leads with the price impact",
         "Routes dark mode and CSV export to a changelog email or changelog entry"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Review the emails we send today. Product: a form builder. Data reaches our email tool in a nightly sync. 1) Welcome email, sent the moment someone signs up, with links to 6 features. 2) Day 2: 'Invite your team', to everyone who signed up. 3) Every Friday: 'You're on a roll! 3 weeks active.' 4) 'You've used 80% of your monthly responses', sent on the marketing list, which is capped at one email every 3 days. At 100% the form stops accepting responses. No email is sent then.",
+      "expected_output": "A verdict for every email, led by the response limit warning, which can be blocked by the marketing cap and unsubscribes while customers silently lose responses.",
+      "files": [],
+      "expectations": [
+        "Gives each of the four emails a verdict: keep, fix, or drop",
+        "Puts the response limit problem first",
+        "Takes the 80% warning off the marketing list and cap",
+        "Adds an email for when the form stops accepting responses",
+        "Flags the nightly sync as a cause of late or wrong sends",
+        "Makes the teammate invite conditional on the user's progress",
+        "Drops the weekly streak email or moves it into the product"
+      ]
     }
   ]
 }
