@@ -87,6 +87,13 @@ export default function Home() {
             >
               <span className="paper-word">talks and podcasts</span>
             </Link>
+            , and{" "}
+            <Link
+              href="/skills"
+              className="font-normal text-foreground underline decoration-border decoration-2 underline-offset-4 transition-colors hover:decoration-accent active:decoration-accent"
+            >
+              <span className="paper-word">agent skills</span>
+            </Link>
             . Curious about anything else?{" "}
             <Link
               href="/ask"
