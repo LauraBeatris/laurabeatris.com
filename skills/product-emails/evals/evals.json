@@ -1,0 +1,69 @@
+{
+  "skill_name": "product-emails",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We run a SaaS for uptime monitoring. Users sign up, add a monitor, then connect an alert channel (Slack, SMS, email). We only send a password reset email today. What emails should we be sending our users? We track user.signed_up, monitor.created, alert_channel.connected and incident.opened. Free plan is 10 monitors.",
+      "expected_output": "A plan table covering onboarding, behavioral, and announcement emails, with a trigger, send-time guard, target action, topic, and limit for each, plus a cross-email frequency cap and a small first release.",
+      "files": [],
+      "expectations": [
+        "Covers onboarding, behavioral, and announcement emails",
+        "Gives each email a guard that is checked when it sends, not only when the sequence starts",
+        "Delays the first setup reminder instead of sending it the moment the user signs up",
+        "Sets a frequency cap across all non-essential emails and says what is exempt",
+        "Labels the activation event as an assumption or asks about it",
+        "Marks which emails ship first"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Write an email congratulating users when they create their 5th project in our app.",
+      "expected_output": "Pushes back because the email asks for no change in behavior, and suggests an in-product message or a version with a real target action.",
+      "files": [],
+      "expectations": [
+        "Says that a congratulations email has no target action",
+        "Offers an alternative: show it in the product, or tie the email to a useful next action",
+        "Does not only hand over a congratulations email without comment"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Customers keep getting surprise bills and asking for refunds. We bill per API call and they can set an optional spending limit. Our marketing emails are capped at one every 2 days. Design emails to fix this.",
+      "expected_output": "Warnings before the charge lands, with specific usage data, deduplicated per billing period, sent to admins, and exempt from the marketing cap.",
+      "files": [],
+      "expectations": [
+        "Triggers a warning before the limit or the bill, not only after",
+        "Exempts billing warnings from the marketing frequency cap",
+        "Deduplicates per account and billing period",
+        "Copy states what happened, shows usage data, and links to a specific fix",
+        "Sends to someone who can act, such as an admin or billing owner"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "We just shipped three things: dark mode, a new CSV export button, and a pricing change that raises the cost for teams over 50 seats. Draft the announcement emails to our full user list.",
+      "expected_output": "Sorts the launches into tiers. The pricing change gets its own email to affected teams. Dark mode and CSV export go to the changelog.",
+      "files": [],
+      "expectations": [
+        "Does not draft a separate full-list email for each launch",
+        "Sends the pricing change to the affected teams and leads with the price impact",
+        "Routes dark mode and CSV export to a changelog email or changelog entry"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Review the emails we send today. Product: a form builder. Data reaches our email tool in a nightly sync. 1) Welcome email, sent the moment someone signs up, with links to 6 features. 2) Day 2: 'Invite your team', to everyone who signed up. 3) Every Friday: 'You're on a roll! 3 weeks active.' 4) 'You've used 80% of your monthly responses', sent on the marketing list, which is capped at one email every 3 days. At 100% the form stops accepting responses. No email is sent then.",
+      "expected_output": "A verdict for every email, led by the response limit warning, which can be blocked by the marketing cap and unsubscribes while customers silently lose responses.",
+      "files": [],
+      "expectations": [
+        "Gives each of the four emails a verdict: keep, fix, or drop",
+        "Puts the response limit problem first",
+        "Takes the 80% warning off the marketing list and cap",
+        "Adds an email for when the form stops accepting responses",
+        "Flags the nightly sync as a cause of late or wrong sends",
+        "Makes the teammate invite conditional on the user's progress",
+        "Drops the weekly streak email or moves it into the product"
+      ]
+    }
+  ]
+}
