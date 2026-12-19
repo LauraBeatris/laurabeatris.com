@@ -17,3 +17,17 @@ pnpm dev
 ```
 
 Talks and podcasts live in `content/talks.ts`.
+
+## Agent skills
+
+Skills I wrote for coding agents live in `skills/`.
+
+| Skill | What it does |
+| --- | --- |
+| [`product-emails`](skills/product-emails) | Plans, writes, and reviews onboarding, behavioral, and announcement emails |
+
+```bash
+npx skills add LauraBeatris/laurabeatris.com
+```
+
+Each skill has its own license in its folder.
