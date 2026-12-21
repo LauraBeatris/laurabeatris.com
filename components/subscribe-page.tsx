@@ -59,7 +59,7 @@ export async function SubscribePage({ lang }: { lang: Language }) {
         actions={<LanguageToggle path={PATH} current={lang} languages={PAGE_LANGUAGES} />}
       />
       {/* Near the middle of the screen. It's padding and not centering, so the form
-          stays put when the checkbox or a message shows up under it */}
+          stays put when a message shows up under it */}
       <main lang={LANGUAGES[lang].htmlLang} className="flex-1 pb-16 pt-[max(2rem,14svh)]">
         <SubscribeForm lang={lang} isPage />
         {latest && (
