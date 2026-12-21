@@ -19,6 +19,11 @@ const nextConfig = {
   // endpoint anyone can call to have images resized at my expense, so no path
   // or host is allowed through it.
   images: { unoptimized: true, localPatterns: [], remotePatterns: [] },
+  // This route lists the posts folder when it's called, not while building, so
+  // the folder has to be deployed next to it
+  outputFileTracingIncludes: {
+    "/api/cron/new-posts": ["./content/blog/**/*.mdx"],
+  },
   async rewrites() {
     return {
       // Before the app's own pages, or "/" would be the personal home page

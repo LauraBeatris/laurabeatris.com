@@ -1,18 +1,10 @@
 import { getPosts } from "@/lib/blog";
+import { escapeMarkup } from "@/lib/escape";
 import { FEED_PATH, SITE_NAME } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 // Built once per deploy, like the posts it lists
 export const dynamic = "force-static";
-
-function escapeXml(text: string) {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
 
 /** The blog as RSS, for feed readers and for Search Console to find new posts sooner. */
 export async function GET() {
@@ -23,10 +15,10 @@ export async function GET() {
       const url = `${SITE_URL}/blog/${slug}`;
 
       return `    <item>
-      <title>${escapeXml(metadata.title)}</title>
+      <title>${escapeMarkup(metadata.title)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
-      <description>${escapeXml(metadata.description)}</description>
+      <description>${escapeMarkup(metadata.description)}</description>
       <pubDate>${new Date(metadata.publishedAt).toUTCString()}</pubDate>
     </item>`;
     })
