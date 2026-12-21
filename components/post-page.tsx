@@ -66,7 +66,7 @@ export async function PostPage({ slug, lang }: { slug: string; lang: Language })
         label="Blog"
         actions={
           languages.length > 1 ? (
-            <LanguageToggle slug={slug} current={lang} languages={languages} />
+            <LanguageToggle path={`/blog/${slug}`} current={lang} languages={languages} />
           ) : null
         }
       />

@@ -15,7 +15,12 @@ export function isLanguage(value: string): value is Language {
   return Object.hasOwn(LANGUAGES, value);
 }
 
+/** Where a page lives in a given language, from its path in English. */
+export function languagePath(path: string, lang: Language) {
+  return lang === DEFAULT_LANGUAGE ? path : `${path}/${lang}`;
+}
+
 /** Where a post lives in a given language. */
 export function postPath(slug: string, lang: Language) {
-  return lang === DEFAULT_LANGUAGE ? `/blog/${slug}` : `/blog/${slug}/${lang}`;
+  return languagePath(`/blog/${slug}`, lang);
 }

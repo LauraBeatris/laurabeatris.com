@@ -1,8 +1,19 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { isEmailAddress, MAX_EMAIL_LENGTH } from "@/lib/contact";
-import type { Language } from "@/lib/languages";
+import { LANGUAGES, type Language } from "@/lib/languages";
+import { CheckError, checkPerson, loadTurnstile, SUBSCRIBE_CHECK } from "@/lib/turnstile-widget";
+
+const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
+type Problem =
+  | "invalid"
+  | "tooMany"
+  | "failed"
+  | "checkFailed"
+  | "checkExpired"
+  | "checkBlocked";
 
 const COPY: Record<
   Language,
@@ -12,12 +23,11 @@ const COPY: Record<
     label: string;
     placeholder: string;
     action: string;
+    checking: string;
+    challenge: string;
     sending: string;
     sent: string;
-    invalid: string;
-    tooMany: string;
-    failed: string;
-  }
+  } & Record<Problem, string>
 > = {
   en: {
     title: "Get the next post by email",
@@ -25,11 +35,17 @@ const COPY: Record<
     label: "Your email",
     placeholder: "you@example.com",
     action: "Subscribe",
+    checking: "Checking…",
+    challenge: "Show me you're a person, and I'll send you an email to confirm.",
     sending: "Sending…",
     sent: "Almost there. Open the email I just sent you and confirm.",
     invalid: "That email address doesn't look right.",
     tooMany: "That's a lot of tries. Give it a few minutes.",
     failed: "That didn't go through. Try again in a bit.",
+    checkFailed: "The check for bots didn't pass. Try once more.",
+    checkExpired: "The check for bots ran out of time. Try once more.",
+    checkBlocked:
+      "The check for bots didn't load. A content blocker might be stopping it. Pause it for this page and try again.",
   },
   "pt-br": {
     title: "Receba o próximo post por email",
@@ -37,80 +53,128 @@ const COPY: Record<
     label: "Seu email",
     placeholder: "voce@exemplo.com",
     action: "Inscrever",
+    checking: "Verificando…",
+    challenge: "Me mostre que você é uma pessoa e eu te mando um email para confirmar.",
     sending: "Enviando…",
     sent: "Quase lá. Abra o email que acabei de te mandar e confirme.",
     invalid: "Esse email não parece certo.",
     tooMany: "Foram muitas tentativas. Espere alguns minutos.",
     failed: "Não deu certo. Tente de novo daqui a pouco.",
+    checkFailed: "A verificação contra robôs não passou. Tente mais uma vez.",
+    checkExpired: "O tempo da verificação contra robôs acabou. Tente mais uma vez.",
+    checkBlocked:
+      "A verificação contra robôs não carregou. Um bloqueador de conteúdo pode estar no caminho. Pause ele nesta página e tente de novo.",
   },
 };
 
 export const pillClassName =
   "inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-foreground px-5 text-sm font-medium text-background outline-none transition-[opacity,transform] duration-[160ms] ease-[var(--ease-out)] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] aria-disabled:pointer-events-none aria-disabled:opacity-60 motion-reduce:active:scale-100";
 
-/** Asks for an email address, and sends it the link that confirms it. */
+/** What each answer from /api/subscribe other than a 200 means. */
+const PROBLEMS: Record<number, Problem> = {
+  400: "invalid",
+  403: "checkFailed",
+  410: "checkExpired",
+  429: "tooMany",
+};
+
+/**
+ * Asks for an email address, checks that a person typed it, and sends it the
+ * link that confirms it.
+ */
 export function SubscribeForm({
   lang,
+  isPage = false,
   className = "",
 }: {
   lang: Language;
+  /** The form is what the page is about, so its title is the page's. */
+  isPage?: boolean;
   className?: string;
 }) {
   const copy = COPY[lang];
   const id = useId();
-  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
-  const [error, setError] = useState<string | null>(null);
+  const checkRef = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<
+    "idle" | "checking" | "challenge" | "sending" | "sent"
+  >("idle");
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const isBusy = status !== "idle";
+
+  async function subscribe(email: string, fax: FormDataEntryValue | null) {
+    if (!SITE_KEY || !checkRef.current) {
+      console.error("NEXT_PUBLIC_TURNSTILE_SITE_KEY wasn't set when the site was built.");
+      return "failed";
+    }
+
+    try {
+      const check = await checkPerson(checkRef.current, {
+        siteKey: SITE_KEY,
+        action: SUBSCRIBE_CHECK,
+        language: LANGUAGES[lang].htmlLang,
+        onChallenge: () => setStatus("challenge"),
+      });
+
+      setStatus("sending");
+      const response = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, lang, fax, check }),
+      });
+      return response.ok ? null : (PROBLEMS[response.status] ?? "failed");
+    } catch (error) {
+      if (!(error instanceof CheckError)) return "failed";
+      return ({ failed: "checkFailed", expired: "checkExpired", blocked: "checkBlocked" } as const)[
+        error.reason
+      ];
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status !== "idle") return;
+    if (isBusy) return;
 
     const form = event.currentTarget;
     const input = form.elements.namedItem("email") as HTMLInputElement;
     const email = input.value.trim();
 
     if (!isEmailAddress(email)) {
-      setError(copy.invalid);
+      setProblem("invalid");
       input.focus();
       return;
     }
 
-    setError(null);
-    setStatus("sending");
+    setProblem(null);
+    setStatus("checking");
 
-    let answer = 0;
-    try {
-      const response = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, lang, fax: new FormData(form).get("fax") }),
-      });
-      answer = response.status;
-    } catch {}
-
-    if (answer === 200) {
-      setStatus("sent");
-      return;
-    }
-
-    setStatus("idle");
-    setError(
-      answer === 400 ? copy.invalid : answer === 429 ? copy.tooMany : copy.failed,
-    );
+    const found = await subscribe(email, new FormData(form).get("fax"));
+    setProblem(found);
+    setStatus(found ? "idle" : "sent");
   }
+
+  const Title = isPage ? "h1" : "h2";
 
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={`border-t border-border pt-8 ${className}`}
+      className={`${isPage ? "" : "border-t border-border pt-8"} ${className}`}
     >
-      <h2 id={`${id}-title`} className="text-lg font-semibold tracking-tight">
-        {copy.title}
-      </h2>
-      <p className="mt-1 text-pretty text-muted">{copy.description}</p>
+      <Title
+        id={`${id}-title`}
+        className={
+          isPage
+            ? "title-depth text-pretty text-4xl font-semibold tracking-tight sm:text-5xl"
+            : "text-lg font-semibold tracking-tight"
+        }
+      >
+        <span>{copy.title}</span>
+      </Title>
+      <p className={`text-pretty text-muted ${isPage ? "mt-4 text-lg" : "mt-1"}`}>
+        {copy.description}
+      </p>
 
       {status !== "sent" && (
-        <form noValidate onSubmit={handleSubmit} className="mt-5 flex max-w-md gap-2">
+        <form noValidate onSubmit={handleSubmit} className={`flex max-w-md gap-2 ${isPage ? "mt-8" : "mt-5"}`}>
           <input
             name="email"
             type="email"
@@ -121,10 +185,12 @@ export function SubscribeForm({
             spellCheck={false}
             enterKeyHint="send"
             maxLength={MAX_EMAIL_LENGTH}
-            readOnly={status === "sending"}
+            readOnly={isBusy}
+            // Ready by the time they're done typing, and nobody else pays for it
+            onFocus={() => SITE_KEY && loadTurnstile().catch(() => {})}
             aria-label={copy.label}
-            aria-invalid={error !== null}
-            aria-describedby={error ? `${id}-error` : undefined}
+            aria-invalid={problem === "invalid"}
+            aria-describedby={problem ? `${id}-error` : undefined}
             placeholder={copy.placeholder}
             className="h-11 min-w-0 flex-1 rounded-full border border-border bg-background px-4 text-base outline-none transition-colors placeholder:text-muted placeholder:opacity-60 focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
           />
@@ -137,21 +203,34 @@ export function SubscribeForm({
             aria-hidden="true"
             className="sr-only"
           />
-          <button type="submit" aria-disabled={status === "sending"} className={pillClassName}>
-            {status === "sending" ? copy.sending : copy.action}
+          <button type="submit" aria-disabled={isBusy} className={pillClassName}>
+            {status === "sending"
+              ? copy.sending
+              : status === "idle"
+                ? copy.action
+                : copy.checking}
           </button>
         </form>
       )}
 
-      {error && (
+      {/* Always on the page, so screen readers hear it change */}
+      <p role="status" className="text-pretty">
+        {status === "challenge" && (
+          <span className="mt-4 block text-sm text-muted">{copy.challenge}</span>
+        )}
+        {status === "sent" && (
+          <span className="mt-5 block animate-fade-in font-medium">{copy.sent}</span>
+        )}
+      </p>
+      {/* Turnstile draws its checkbox in here, right after the button in tab order */}
+      {status !== "sent" && (
+        <div ref={checkRef} className={`max-w-md ${status === "challenge" ? "mt-3" : ""}`} />
+      )}
+      {problem && (
         <p id={`${id}-error`} role="alert" className="mt-3 text-pretty text-sm text-muted">
-          {error}
+          {copy[problem]}
         </p>
       )}
-      {/* Always on the page, so screen readers hear it change */}
-      <p role="status" className="text-pretty font-medium">
-        {status === "sent" && <span className="mt-5 block animate-fade-in">{copy.sent}</span>}
-      </p>
     </section>
   );
 }

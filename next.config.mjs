@@ -38,7 +38,7 @@ const nextConfig = {
     return [
       // Personal pages stay on the personal address
       {
-        source: "/:page(blog|projects|skills|talks|ask)/:rest*",
+        source: "/:page(blog|projects|skills|talks|ask|subscribe)/:rest*",
         has: onCompanyHost,
         destination: `${SITE_URL}/:page/:rest*`,
         permanent: true,

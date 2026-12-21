@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type MouseEvent } from "react";
-import { LANGUAGES, postPath, type Language } from "@/lib/languages";
+import { LANGUAGES, languagePath, type Language } from "@/lib/languages";
 
 /** How long the thumb takes to slide before the other language loads. */
 const SLIDE_MS = 200;
 
 /**
- * Switches a post between its two languages. It looks like a toggle (a thumb
+ * Switches a page between its two languages. It looks like a toggle (a thumb
  * slides under the language you're reading) but each side is a real link, so
  * every version has its own URL to share and for search engines to find.
  *
@@ -17,11 +17,12 @@ const SLIDE_MS = 200;
  * still see the slide, the thumb moves first and the page changes once it lands.
  */
 export function LanguageToggle({
-  slug,
+  path,
   current,
   languages,
 }: {
-  slug: string;
+  /** The page in English, e.g. "/blog/post". */
+  path: string;
   current: Language;
   languages: Language[];
 }) {
@@ -38,7 +39,7 @@ export function LanguageToggle({
     setSelected(lang);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.setTimeout(
-      () => router.push(postPath(slug, lang), { scroll: false }),
+      () => router.push(languagePath(path, lang), { scroll: false }),
       reduceMotion ? 0 : SLIDE_MS,
     );
   }
@@ -63,7 +64,7 @@ export function LanguageToggle({
         return (
           <Link
             key={lang}
-            href={postPath(slug, lang)}
+            href={languagePath(path, lang)}
             hrefLang={LANGUAGES[lang].htmlLang}
             aria-current={lang === current ? "page" : undefined}
             aria-label={LANGUAGES[lang].name}
