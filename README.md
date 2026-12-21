@@ -22,17 +22,19 @@ Talks and podcasts live in `content/talks.ts`.
 
 The form at `/subscribe` (`/subscribe/pt-br` in Portuguese) and at the end of each
 post opts people in to a topic in Resend, once they confirm from their inbox. The
-email links to `/blog/subscribe`, which only confirms. Every day at 13:00 UTC, `/api/cron/new-posts` looks for
-posts that went live and emails them to that topic, once per post. A post is
-announced while its `publishedAt` is less than 30 days old, so set it to the day
-the post goes out.
+email links to `/blog/subscribe`, where a button confirms.
 
-Before that email is sent, [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)
+Every day at 13:00 UTC, `/api/cron/new-posts` looks for posts that went live and
+emails them to that topic, once per post. A post is announced while its
+`publishedAt` is less than 30 days old, so set it to the day the post goes out.
+
+Before the confirmation email is sent, [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)
 checks that a person filled in the form, and `/api/subscribe` asks Cloudflare whether
-they passed. It's on top of Vercel BotID, which runs on the same route. Most people
-never see it; when Cloudflare isn't sure, it shows them a checkbox. If either
-Turnstile variable is missing, or production has a test key, nobody can subscribe
-and the server log or browser console says why.
+they passed. Most people never see Turnstile. When Cloudflare isn't sure about
+someone, it shows them a checkbox. Vercel BotID still runs on the same route.
+
+If either Turnstile variable is missing, or production has a test key, nobody can
+subscribe. The server log or the browser console says why.
 
 | Variable | What it is |
 | --- | --- |

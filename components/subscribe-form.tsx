@@ -42,10 +42,10 @@ const COPY: Record<
     invalid: "That email address doesn't look right.",
     tooMany: "That's a lot of tries. Give it a few minutes.",
     failed: "That didn't go through. Try again in a bit.",
-    checkFailed: "The check for bots didn't pass. Try once more.",
-    checkExpired: "The check for bots ran out of time. Try once more.",
+    checkFailed: "I couldn't tell if you're a person. Try once more.",
+    checkExpired: "The check that you're a person expired. Try once more.",
     checkBlocked:
-      "The check for bots didn't load. A content blocker might be stopping it. Pause it for this page and try again.",
+      "The check that you're a person didn't load. If you use a content blocker, pause it for this page and try again.",
   },
   "pt-br": {
     title: "Receba o próximo post por email",
@@ -60,10 +60,10 @@ const COPY: Record<
     invalid: "Esse email não parece certo.",
     tooMany: "Foram muitas tentativas. Espere alguns minutos.",
     failed: "Não deu certo. Tente de novo daqui a pouco.",
-    checkFailed: "A verificação contra robôs não passou. Tente mais uma vez.",
-    checkExpired: "O tempo da verificação contra robôs acabou. Tente mais uma vez.",
+    checkFailed: "Não consegui saber se você é uma pessoa. Tente mais uma vez.",
+    checkExpired: "A verificação de que você é uma pessoa expirou. Tente mais uma vez.",
     checkBlocked:
-      "A verificação contra robôs não carregou. Um bloqueador de conteúdo pode estar no caminho. Pause ele nesta página e tente de novo.",
+      "A verificação de que você é uma pessoa não carregou. Se você usa um bloqueador de conteúdo, pause ele nesta página e tente de novo.",
   },
 };
 
@@ -163,7 +163,7 @@ export function SubscribeForm({
         id={`${id}-title`}
         className={
           isPage
-            ? "title-depth text-pretty text-4xl font-semibold tracking-tight sm:text-5xl"
+            ? "title-depth text-balance text-4xl font-semibold tracking-tight sm:text-5xl"
             : "text-lg font-semibold tracking-tight"
         }
       >
