@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BackHeader } from "@/components/back-header";
 import { LanguageToggle } from "@/components/language-toggle";
+import { SubscribeForm } from "@/components/subscribe-form";
 import { VisitorCount } from "@/components/visitor-count";
 import {
   formatPostDate,
@@ -89,6 +90,8 @@ export async function PostPage({ slug, lang }: { slug: string; lang: Language })
 
           <Content />
         </article>
+
+        <SubscribeForm lang={lang} className="mt-16" />
       </main>
     </>
   );
