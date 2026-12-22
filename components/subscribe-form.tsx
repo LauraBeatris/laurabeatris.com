@@ -51,9 +51,12 @@ export const pillClassName =
 /** Asks for an email address, and sends it the link that confirms it. */
 export function SubscribeForm({
   lang,
+  isPage = false,
   className = "",
 }: {
   lang: Language;
+  /** The form is what the page is about, so its title is the page's. */
+  isPage?: boolean;
   className?: string;
 }) {
   const copy = COPY[lang];
@@ -99,18 +102,29 @@ export function SubscribeForm({
     );
   }
 
+  const Title = isPage ? "h1" : "h2";
+
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={`border-t border-border pt-8 ${className}`}
+      className={`${isPage ? "" : "border-t border-border pt-8"} ${className}`}
     >
-      <h2 id={`${id}-title`} className="text-lg font-semibold tracking-tight">
-        {copy.title}
-      </h2>
-      <p className="mt-1 text-pretty text-muted">{copy.description}</p>
+      <Title
+        id={`${id}-title`}
+        className={
+          isPage
+            ? "title-depth text-balance text-4xl font-semibold tracking-tight sm:text-5xl"
+            : "text-lg font-semibold tracking-tight"
+        }
+      >
+        <span>{copy.title}</span>
+      </Title>
+      <p className={`text-pretty text-muted ${isPage ? "mt-4 text-lg" : "mt-1"}`}>
+        {copy.description}
+      </p>
 
       {status !== "sent" && (
-        <form noValidate onSubmit={handleSubmit} className="mt-5 flex max-w-md gap-2">
+        <form noValidate onSubmit={handleSubmit} className={`flex max-w-md gap-2 ${isPage ? "mt-8" : "mt-5"}`}>
           <input
             name="email"
             type="email"

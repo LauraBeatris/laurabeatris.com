@@ -19,9 +19,21 @@ export default async function BlogPage() {
       <BackHeader href="/" label="@lauradotjs" />
 
       <main className="flex flex-1 flex-col gap-16 py-8">
-        <h1 className="title-depth text-pretty text-4xl font-semibold tracking-tight sm:text-5xl">
-          <span>Blog</span>
-        </h1>
+        <div>
+          <h1 className="title-depth text-pretty text-4xl font-semibold tracking-tight sm:text-5xl">
+            <span>Blog</span>
+          </h1>
+          <p className="mt-4 text-pretty text-lg text-muted">
+            I can{" "}
+            <Link
+              href="/subscribe"
+              className="text-foreground underline decoration-border decoration-2 underline-offset-4 transition-colors hover:decoration-accent active:decoration-accent"
+            >
+              email you the next post
+            </Link>{" "}
+            when it&apos;s out.
+          </p>
+        </div>
 
         {posts.length === 0 ? (
           <p className="text-lg text-muted">No posts yet.</p>

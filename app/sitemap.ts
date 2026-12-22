@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/skills`, priority: 0.6 },
     { url: `${SITE_URL}/talks`, priority: 0.6 },
     { url: `${SITE_URL}/ask`, priority: 0.5 },
+    { url: `${SITE_URL}/subscribe`, priority: 0.5 },
     // Another host, allowed because its robots.txt points at this sitemap too
     { url: COMPANY_URL, priority: 0.5 },
   ];

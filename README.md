@@ -20,8 +20,11 @@ Talks and podcasts live in `content/talks.ts`.
 
 ## Blog subscribers
 
-The form at the end of each post opts people in to a topic in Resend, once they
-confirm from their inbox. Every day at 13:00 UTC, `/api/cron/new-posts` looks for
+The form at `/subscribe` (`/subscribe/pt-br` in Portuguese) and at the end of each
+post opts people in to a topic in Resend, once they confirm from their inbox. The
+email links to `/blog/subscribe`, where a button confirms.
+
+Every day at 13:00 UTC, `/api/cron/new-posts` looks for
 posts that went live and emails them to that topic, once per post. A post is
 announced while its `publishedAt` is less than 30 days old, so set it to the day
 the post goes out.
