@@ -39,6 +39,13 @@ export const projects: Project[] = [
     preview: "https://www.wriststatus.com/og.png",
   },
   {
+    name: "Windlass House",
+    description:
+      "A little pixel art cottage to walk around, held up by five patchwork balloons.",
+    kind: "Diorama",
+    url: "https://windlass-house.vercel.app",
+  },
+  {
     name: "History of Mail",
     description:
       "An interactive history of email, from CTSS in 1965 to agents in the inbox.",
