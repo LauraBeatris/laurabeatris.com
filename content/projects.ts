@@ -44,6 +44,7 @@ export const projects: Project[] = [
       "A little pixel art cottage to walk around, held up by five patchwork balloons.",
     kind: "Diorama",
     url: "https://windlass-house.vercel.app",
+    preview: "https://windlass-house.vercel.app/og.png",
   },
   {
     name: "History of Mail",
@@ -51,6 +52,7 @@ export const projects: Project[] = [
       "An interactive history of email, from CTSS in 1965 to agents in the inbox.",
     kind: "Exhibit",
     url: "https://historyofmail.org",
+    preview: "https://www.historyofmail.org/opengraph-image.png",
   },
   {
     name: "Resend Cube",
